@@ -108,6 +108,18 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
+    if (!composerOpen && !requestsOpen && !mobileOpen) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      if (composerOpen) closeComposer();
+      if (requestsOpen) closeRequests();
+      if (mobileOpen) setMobileOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [composerOpen, requestsOpen, mobileOpen, closeComposer, closeRequests]);
+
+  useEffect(() => {
     if (!mobileOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -235,13 +247,26 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
     [isStaff]
   );
 
-  const navLinks = useMemo(
+  const primaryLinks = useMemo(
     () => [
+      { href: "/home", label: "Home", icon: Home },
+      { href: "/search", label: "Search", icon: Search },
+      { href: "/messages", label: "Messages", icon: MessageSquare },
+      { href: "/notifications", label: "Notifications", icon: Bell },
       ...(user?.is_admin
         ? [{ href: "/admin", label: "Admin", icon: Settings }]
         : []),
     ],
     [user?.is_admin]
+  );
+
+  const drawerLinks = useMemo(
+    () => [
+      ...primaryLinks.slice(0, 4),
+      { href: "/tools", label: "Tools", icon: Wrench },
+      ...primaryLinks.slice(4),
+    ],
+    [primaryLinks]
   );
 
   async function handleLogout() {
@@ -271,13 +296,17 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="flex flex-1 flex-col gap-0.5 px-1.5">
-          {navLinks.map((item) => (
+          {primaryLinks.map((item) => (
             <RailLink
               key={item.href}
               href={item.href}
               icon={item.icon}
               label={item.label}
-              active={pathname.startsWith(item.href)}
+              active={
+                item.href === "/home"
+                  ? pathname === "/home"
+                  : pathname.startsWith(item.href)
+              }
               expanded={railOpen}
             />
           ))}
@@ -287,7 +316,8 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
             onMouseEnter={() => setToolsHover(true)}
             onMouseLeave={() => setToolsHover(false)}
           >
-            <div
+            <Link
+              href="/tools"
               title="Tools"
               className={`rail-item ${railOpen ? "expanded" : "mx-auto"} ${
                 pathname.startsWith("/tools") ? "active" : ""
@@ -295,7 +325,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
             >
               <Wrench size={20} strokeWidth={1.75} className="shrink-0" />
               {railOpen && <span className="truncate text-sm">Tools</span>}
-            </div>
+            </Link>
 
             {(toolsHover || railOpen) && (
               <div
@@ -308,6 +338,17 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
                 {!railOpen && (
                   <p className="px-2 py-1 text-[11px] text-[var(--muted)]">Tools</p>
                 )}
+                <Link
+                  href="/tools"
+                  className={`flex items-center gap-3 rounded-md px-2.5 py-2 text-sm ${
+                    pathname === "/tools"
+                      ? "bg-[#1a1a1a] text-white"
+                      : "text-[var(--muted)] hover:bg-[#1a1a1a] hover:text-white"
+                  }`}
+                >
+                  <Wrench size={17} strokeWidth={1.75} className="shrink-0" />
+                  <span>All tools</span>
+                </Link>
                 {visibleTools.map((t) => {
                   const Icon = t.icon;
                   const active = pathname === t.href;
@@ -449,9 +490,12 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <nav className="flex-1 space-y-0.5 overflow-y-auto p-2">
-              {navLinks.map((item) => {
+              {drawerLinks.map((item) => {
                 const Icon = item.icon;
-                const active = pathname.startsWith(item.href);
+                const active =
+                  item.href === "/home"
+                    ? pathname === "/home"
+                    : pathname.startsWith(item.href);
                 return (
                   <Link
                     key={item.href}
@@ -468,7 +512,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
                 );
               })}
               <p className="px-3 pt-3 pb-1 text-[11px] font-medium tracking-wide text-[var(--muted)] uppercase">
-                Tools
+                Campus tools
               </p>
               {visibleTools.map((t) => {
                 const Icon = t.icon;
@@ -579,9 +623,28 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      <nav className="footer-nav fixed inset-x-0 bottom-0 z-40 h-12">
-        <div className="mx-auto grid h-full max-w-[630px] grid-cols-4">
-          <FooterItem href="/home" icon={Home} active={pathname === "/home"} />
+      <nav className="footer-nav fixed inset-x-0 bottom-0 z-40 h-12" aria-label="Primary">
+        <div className="mx-auto grid h-full max-w-[630px] grid-cols-5">
+          <FooterItem
+            href="/home"
+            icon={Home}
+            active={pathname === "/home"}
+            label="Home"
+          />
+          <FooterItem
+            href="/tools"
+            icon={Wrench}
+            active={pathname.startsWith("/tools")}
+            label="Tools"
+          />
+          <button
+            type="button"
+            aria-label="Create post"
+            onClick={openComposer}
+            className="flex items-center justify-center text-[var(--text)]"
+          >
+            <PlusSquare size={24} strokeWidth={1.75} />
+          </button>
           <button
             type="button"
             aria-label="Friend requests"
@@ -597,18 +660,11 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
               </span>
             )}
           </button>
-          <button
-            type="button"
-            aria-label="Create post"
-            onClick={openComposer}
-            className="flex items-center justify-center text-[var(--text)]"
-          >
-            <PlusSquare size={24} strokeWidth={1.75} />
-          </button>
           <FooterItem
             href={profileHref}
             icon={UserRound}
             active={pathname.startsWith("/profile")}
+            label="Profile"
             avatar={
               user ? (
                 <Avatar name={user.display_name} url={user.avatar_url} size={24} />
@@ -619,8 +675,15 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
       </nav>
 
       {composerOpen && (
-        <div className="modal-backdrop" onClick={closeComposer}>
+        <div
+          className="modal-backdrop"
+          onClick={closeComposer}
+          role="presentation"
+        >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Create post"
             className="card w-full max-w-lg overflow-hidden rounded-t-xl sm:rounded-xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -700,15 +763,18 @@ function FooterItem({
   icon: Icon,
   active,
   avatar,
+  label,
 }: {
   href: string;
   icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
   active: boolean;
   avatar?: React.ReactNode;
+  label: string;
 }) {
   return (
     <Link
       href={href}
+      aria-label={label}
       className={`flex items-center justify-center ${active ? "text-white" : "text-[var(--text)]"}`}
     >
       {avatar ?? <Icon size={24} strokeWidth={active ? 2.25 : 1.75} />}

@@ -123,6 +123,54 @@ select {
   border-color: #555;
 }
 
+.input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(0, 149, 246, 0.25);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.rail-item:focus-visible,
+.footer-nav a:focus-visible,
+.footer-nav button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .brand-glow {
+    animation: none;
+    text-shadow: none;
+    -webkit-text-stroke: 0;
+  }
+}
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -365,6 +413,21 @@ select {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   animation: post-pulse 1.6s ease-out 2;
+}
+
+.landing-hero {
+  animation: landing-fade 0.55s ease-out both;
+}
+
+@keyframes landing-fade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes post-pulse {

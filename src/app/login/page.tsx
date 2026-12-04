@@ -79,7 +79,7 @@ export default function LoginPage() {
               Unitians
             </h1>
             <p className="mt-2 text-sm text-[var(--muted)]">
-              Sign in with Google, username, or email
+              Study, attendance &amp; campus feed — one login
             </p>
           </div>
 
@@ -99,27 +99,43 @@ export default function LoginPage() {
             <span className="h-px flex-1 bg-[var(--line)]" />
           </div>
 
-          <form className="space-y-2" onSubmit={onSubmit}>
-            <input
-              className="input bg-[#121212]"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="Username or email"
-              required
-              autoComplete="username"
-            />
-            <input
-              className="input bg-[#121212]"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              required
-              autoComplete="current-password"
-            />
-            {error && <p className="pt-1 text-sm text-[var(--danger)]">{error}</p>}
+          <form className="space-y-3" onSubmit={onSubmit}>
+            <div>
+              <label htmlFor="login-identifier" className="sr-only">
+                Username or email
+              </label>
+              <input
+                id="login-identifier"
+                className="input bg-[#121212]"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="Username or email"
+                required
+                autoComplete="username"
+              />
+            </div>
+            <div>
+              <label htmlFor="login-password" className="sr-only">
+                Password
+              </label>
+              <input
+                id="login-password"
+                className="input bg-[#121212]"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                required
+                autoComplete="current-password"
+              />
+            </div>
+            {error && (
+              <p className="pt-1 text-sm text-[var(--danger)]" role="alert">
+                {error}
+              </p>
+            )}
             <button
-              className="btn btn-primary mt-2 w-full"
+              className="btn btn-primary mt-1 w-full"
               disabled={loading || googleBusy || !identifier || !password}
             >
               {loading ? "Signing in…" : "Log in"}
@@ -148,6 +164,11 @@ export default function LoginPage() {
             Sign up
           </Link>
         </div>
+        <p className="mt-4 text-center text-xs text-[var(--muted)]">
+          <Link href="/" className="hover:text-white">
+            ← Back to Unitians
+          </Link>
+        </p>
       </div>
     </div>
   );
