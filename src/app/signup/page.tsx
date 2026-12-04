@@ -99,50 +99,78 @@ export default function SignupPage() {
             <span className="h-px flex-1 bg-[var(--line)]" />
           </div>
 
-          <form className="space-y-2" onSubmit={onSubmit}>
-            <input
-              className="input bg-[#121212]"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Display name"
-              autoComplete="name"
-            />
-            <input
-              className="input bg-[#121212]"
-              value={username}
-              onChange={(e) =>
-                setUsername(e.target.value.replace(/\s/g, "").toLowerCase())
-              }
-              placeholder="Unique username"
-              required
-              minLength={3}
-              maxLength={24}
-              pattern="[a-z0-9._]{3,24}"
-              title="3–24 characters: letters, numbers, . or _"
-              autoComplete="username"
-            />
-            <input
-              className="input bg-[#121212]"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email"
-              required
-              autoComplete="email"
-            />
-            <input
-              className="input bg-[#121212]"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              minLength={6}
-              required
-              autoComplete="new-password"
-            />
-            {error && <p className="pt-1 text-sm text-[var(--danger)]">{error}</p>}
+          <form className="space-y-3" onSubmit={onSubmit}>
+            <div>
+              <label htmlFor="signup-display-name" className="sr-only">
+                Display name
+              </label>
+              <input
+                id="signup-display-name"
+                className="input bg-[#121212]"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Display name"
+                autoComplete="name"
+              />
+            </div>
+            <div>
+              <label htmlFor="signup-username" className="sr-only">
+                Unique username
+              </label>
+              <input
+                id="signup-username"
+                className="input bg-[#121212]"
+                value={username}
+                onChange={(e) =>
+                  setUsername(e.target.value.replace(/\s/g, "").toLowerCase())
+                }
+                placeholder="Unique username"
+                required
+                minLength={3}
+                maxLength={24}
+                pattern="[a-z0-9._]{3,24}"
+                title="3–24 characters: letters, numbers, . or _"
+                autoComplete="username"
+              />
+            </div>
+            <div>
+              <label htmlFor="signup-email" className="sr-only">
+                Email
+              </label>
+              <input
+                id="signup-email"
+                className="input bg-[#121212]"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email"
+                required
+                autoComplete="email"
+              />
+            </div>
+            <div>
+              <label htmlFor="signup-password" className="sr-only">
+                Password
+              </label>
+              <input
+                id="signup-password"
+                className="input bg-[#121212]"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                minLength={6}
+                required
+                autoComplete="new-password"
+              />
+            </div>
+            {error && (
+              <p className="pt-1 text-sm text-[var(--danger)]" role="alert">
+                {error}
+              </p>
+            )}
             <button
-              className="btn btn-primary mt-2 w-full"
+              className="btn btn-primary mt-1 w-full"
               disabled={loading || googleBusy || !username || !email || !password}
             >
               {loading ? "Creating…" : "Sign up"}
@@ -155,6 +183,11 @@ export default function SignupPage() {
             Log in
           </Link>
         </div>
+        <p className="mt-4 text-center text-xs text-[var(--muted)]">
+          <Link href="/" className="hover:text-white">
+            ← Back to Unitians
+          </Link>
+        </p>
       </div>
     </div>
   );

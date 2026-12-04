@@ -20,34 +20,34 @@ import {
 
 const BASE_TOOLS = [
   {
+    href: "/tools/study-materials",
+    title: "Study Materials",
+    blurb: "Browse & share notes by class and subject",
+    icon: BookOpen,
+  },
+  {
+    href: "/tools/attendance",
+    title: "Attendance",
+    blurb: "Track % and safe bunks left",
+    icon: Calculator,
+  },
+  {
+    href: "/tools/timetable",
+    title: "Timetable",
+    blurb: "Your week in one grid",
+    icon: CalendarDays,
+  },
+  {
     href: "/tools/image-finder",
     title: "Image Finder",
     blurb: "Look up a campus ID photo",
     icon: ImageIcon,
   },
   {
-    href: "/tools/attendance",
-    title: "Attendance",
-    blurb: "Project your %",
-    icon: Calculator,
-  },
-  {
-    href: "/tools/timetable",
-    title: "Timetable",
-    blurb: "Weekly class grid",
-    icon: CalendarDays,
-  },
-  {
     href: "/tools/favourites",
     title: "Favourites",
-    blurb: "Saved posts",
+    blurb: "Posts you saved for later",
     icon: Star,
-  },
-  {
-    href: "/tools/study-materials",
-    title: "Study Materials",
-    blurb: "Notes by class and subject",
-    icon: BookOpen,
   },
 ];
 
@@ -97,7 +97,7 @@ export default function ToolsPage() {
         <div>
           <h1 className="text-2xl font-bold">Tools</h1>
           <p className="text-sm text-[var(--muted)]">
-            Campus helpers
+            Attendance, notes, timetable — campus helpers in one place
           </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">

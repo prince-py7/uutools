@@ -106,7 +106,7 @@ export function StudyFiltersBar({
   }, [classId, demoMode, catalog.sections, catalog.subjects]);
 
   return (
-    <div className="sticky top-0 z-20 space-y-3 border-b border-[var(--line)] bg-black/90 px-3 py-3 backdrop-blur-md">
+    <div className="sticky top-12 z-20 space-y-3 border-b border-[var(--line)] bg-black/90 px-3 py-3 backdrop-blur-md">
       <div className="flex flex-wrap items-center gap-5">
         <label className="check-row">
           <input

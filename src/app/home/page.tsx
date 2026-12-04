@@ -16,6 +16,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { StudyFiltersBar } from "@/components/feed/StudyFiltersBar";
 import { isVerifiedForFilter, sortFeedPosts } from "@/lib/badges";
 import { useAuth, useDemoCatalog } from "@/lib/auth-context";
+import { useShell } from "@/lib/shell-context";
 import {
   fetchCollegeClasses,
   fetchClassRolesForUsers,
@@ -44,6 +45,29 @@ const StoriesRail = dynamic(
     })),
   { ssr: false, loading: () => <div className="h-20" aria-hidden /> }
 );
+
+function HomeEmpty({ filtered }: { filtered: boolean }) {
+  const { openComposer } = useShell();
+  return (
+    <div className="card space-y-3 px-6 py-10 text-center">
+      <p className="text-[15px] font-semibold text-white">
+        {filtered ? "No posts match these filters" : "Feed is quiet — be first"}
+      </p>
+      <p className="mx-auto max-w-xs text-sm leading-relaxed text-[var(--muted)]">
+        {filtered
+          ? "Try clearing Study / My class filters, or share something new."
+          : "Upload notes or a quick campus update. One post helps the whole batch."}
+      </p>
+      <button
+        type="button"
+        className="btn btn-primary mx-auto mt-1"
+        onClick={openComposer}
+      >
+        {filtered ? "Create post" : "Share a study post"}
+      </button>
+    </div>
+  );
+}
 
 function HomePageInner() {
   const { user, ready, demoMode } = useAuth();
@@ -359,6 +383,9 @@ function HomePageInner() {
       ? demoPosts.length === 0
       : !loadingFeed && liveItems.length === 0;
 
+  const filtersActive =
+    studyOnly || classOnly || Boolean(classId || sectionId || subjectId || studyType);
+
   return (
     <AppShell>
       <div className="mx-auto flex max-w-xl flex-col gap-3 px-3 pt-3 md:px-4 md:pt-4">
@@ -389,18 +416,14 @@ function HomePageInner() {
           )}
           {demoMode ? (
             showEmpty ? (
-              <div className="card p-8 text-center text-[var(--muted)]">
-                No posts match these filters.
-              </div>
+              <HomeEmpty filtered={filtersActive} />
             ) : (
               renderCards(demoShown, false)
             )
           ) : loadingFeed && liveItems.length === 0 ? (
             <SkeletonRows rows={3} />
           ) : showEmpty ? (
-            <div className="card p-8 text-center text-[var(--muted)]">
-              No posts yet. Tap + to share.
-            </div>
+            <HomeEmpty filtered={filtersActive} />
           ) : (
             renderCards(liveItems, true)
           )}
